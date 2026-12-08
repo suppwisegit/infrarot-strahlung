@@ -96,8 +96,8 @@ svg{display:block}svg text{font-family:inherit}
 <section class="slide" data-title="Die Bereiche der Infrarotstrahlung">
   <header class="hd"><div class="kicker">Infrarotstrahlung<b>01</b></div><h2>Die Bereiche der Infrarotstrahlung</h2></header>
   <div class="body">
-    <svg id="spk" viewBox="0 0 1040 222" width="1040" height="222" style="touch-action:none;cursor:crosshair"></svg>
-    <div class="grid" style="grid-template-columns:1fr 400px;margin-top:10px">
+    <svg id="spk" viewBox="0 0 1040 230" width="1040" height="230" style="touch-action:none;cursor:crosshair"></svg>
+    <div class="grid" style="grid-template-columns:1fr 430px;margin-top:10px">
       <div>
         <p class="lead">Infrarotstrahlung ist elektromagnetische Strahlung. Sie schließt sich in Richtung größerer Wellenlängen an das sichtbare Licht an und reicht bis zu den Mikrowellen: <b>780 Nanometer bis 1 Millimeter</b>.</p>
         <p class="lead" style="margin-bottom:0">Eine eindeutige Unterteilung gibt es nicht. Die Einteilungen folgen aus Anwendungen oder physikalischen Phänomenen, deshalb liegen mehrere nebeneinander.</p>
@@ -281,7 +281,7 @@ svg{display:block}svg text{font-family:inherit}
   <div class="body">
     <p class="lead" style="margin-bottom:8px">Ein erheblicher Teil der Wärmestrahlung eines Körpers liegt im Infraroten. Ein Infrarotthermometer wertet diese Strahlung aus und zeigt die Temperatur <b>berührungslos</b> an.</p>
     <div style="position:relative">
-      <svg id="irGun" viewBox="0 0 1040 380" width="1040" height="380" style="touch-action:none;cursor:crosshair"></svg>
+      <svg id="irGun" viewBox="0 0 1040 380" width="1136" height="415" style="touch-action:none;cursor:crosshair"></svg>
       <div class="card sel" style="position:absolute;right:16px;top:16px;min-width:230px;padding:12px 18px"><div class="note" id="tgName" style="margin:0">Auf ein Objekt zeigen</div><div class="big" id="tgVal" style="font-size:40px">20,0 °C</div></div>
     </div>
     <p class="note">Spezialfälle: das Ohrthermometer zur schnellen Fiebermessung. In der Industrie: Überwachung und Steuerung thermischer Prozesse. (Schematische Szene, Zeiger oder Finger über das Bild bewegen.)</p>
@@ -430,7 +430,7 @@ svg{display:block}svg text{font-family:inherit}
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],NS='http://www.w3.org/2000/svg';
 const S=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
-const TX=(p,x,y,txt,a={})=>{const e=S('text',{x,y,...a},p);e.textContent=txt;return e;};
+const TX=(p,x,y,txt,a={})=>{if(typeof a==='string')a=arguments[4]||{};const e=S('text',{x,y,...a},p);e.textContent=txt;return e;};
 const de=(x,d=0)=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const C1=2*Math.PI*6.62607015e-34*2.99792458e8**2,C2=6.62607015e-34*2.99792458e8/1.380649e-23,SIG=5.670374419e-8;
@@ -462,8 +462,12 @@ let sw=null;$('#stage').addEventListener('pointerdown',e=>{if(e.target.closest('
 $('#stage').addEventListener('pointerup',e=>{if(sw==null)return;const d=e.clientX-sw;sw=null;if(Math.abs(d)>60){setBlank(false);show(cur+(d<0?1:-1));}});
 function fit(){$('#stage').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')';}
 addEventListener('resize',fit);fit();
-let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&ticks[cur])ticks[cur](dt);requestAnimationFrame(loop);}
+let last=performance.now(),rafT=0;
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&ticks[cur])ticks[cur](dt);}
+function rafLoop(now){rafT=now;step(now);requestAnimationFrame(rafLoop);}
+/* Rückfallebene: Falls der Browser keine Animationsbilder liefert (Hintergrund-Tab), übernimmt ein Timer. */
+function kick(){const n=performance.now();if(n-rafT>400)step(n);}
+requestAnimationFrame(rafLoop);setInterval(kick,100);
 
 /* ===== Farbverlauf fürs Sichtbare (absolute Koordinaten) ===== */
 (function(){const g=$('#gvis'),L0=Math.log(380),L1=Math.log(1e6);VIS.forEach(c=>S('stop',{offset:(100*(Math.log(c[0])-L0)/(L1-L0)).toFixed(2)+'%','stop-color':c[1]},g));})();
@@ -476,12 +480,12 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&
 /* ===== 1 Bereiche ===== */
 (function(){const svg=$('#spk'),W=1040,xw=l=>W*Math.log(l/380)/Math.log(1e6/380);
  const rows=[[12,'Gebräuchliche Einteilung',[['NIR: 780 nm bis 3 µm',780,3000],['MIR: 3 bis 50 µm',3000,50000],['FIR: 50 µm bis 1 mm',50000,1e6]],26],
-            [58,'Bezeichnung nach DIN 5030',[['IR-A|0,78 bis 1,4 µm',780,1400],['IR-B|1,4 bis 3 µm',1400,3000],['IR-C|3 µm bis 1 mm',3000,1e6]],34]];
+            [66,'Bezeichnung nach DIN 5030',[['IR-A|0,78 bis 1,4 µm',780,1400],['IR-B|1,4 bis 3 µm',1400,3000],['IR-C|3 µm bis 1 mm',3000,1e6]],34]];
  const bars=[];
  rows.forEach(r=>{TX(svg,0,r[0],r[1],{class:'lbl mut','font-size':11});r[2].forEach(it=>{const y=r[0]+6,h=r[3],x0=xw(it[1]),x1=xw(it[2]);const b=S('rect',{x:x0+1.5,y,width:x1-x0-3,height:h,rx:3,fill:'#f5f5f4',stroke:'#d6d3d1'},svg);const parts=it[0].split('|');if(parts.length==1)TX(svg,(x0+x1)/2,y+h/2+4.5,parts[0],{class:'lbl','text-anchor':'middle','font-size':12.5});else{TX(svg,(x0+x1)/2,y+14,parts[0],{class:'lbl','text-anchor':'middle','font-weight':700});TX(svg,(x0+x1)/2,y+28,parts[1],{class:'lbl','text-anchor':'middle','font-size':10.5});}bars.push({b,l:it[1],r:it[2]});});});
- const y0=110,h=34;S('rect',{x:0,y:y0,width:xw(780),height:h,fill:'url(#gvis)'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'#f5f5f4'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'url(#hatch)',opacity:.6},svg);S('line',{x1:xw(780),y1:y0-5,x2:xw(780),y2:y0+h+5,stroke:'#1c1917','stroke-width':1.5},svg);
+ const y0=122,h=34;S('rect',{x:0,y:y0,width:xw(780),height:h,fill:'url(#gvis)'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'#f5f5f4'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'url(#hatch)',opacity:.6},svg);S('line',{x1:xw(780),y1:y0-5,x2:xw(780),y2:y0+h+5,stroke:'#1c1917','stroke-width':1.5},svg);
  TX(svg,xw(780)/2,y0+h/2+9,'sichtbar','',{class:'lbl','text-anchor':'middle','font-size':11,fill:'#fff','font-weight':700});
- const ticks=[[380,'380 nm','start'],[780,'780 nm','start'],[1400,'1,4 µm','start'],[3000,'3 µm','middle'],[50000,'50 µm','middle'],[1e6,'1 mm','end']];
+ const ticks=[[380,'380 nm','start'],[780,'780 nm','middle'],[1400,'1,4 µm','middle'],[3000,'3 µm','middle'],[50000,'50 µm','middle'],[1e6,'1 mm','end']];
  ticks.forEach(t=>{const x=xw(t[0]);S('line',{x1:x,y1:y0+h,x2:x,y2:y0+h+6,stroke:'#78716c'},svg);TX(svg,x,y0+h+20,t[1],{class:'lbl','text-anchor':t[2],'font-size':12});});
  const yb=y0+h+44;S('line',{x1:xw(30000),y1:yb,x2:W,y2:yb,stroke:'#78716c'},svg);S('line',{x1:xw(30000),y1:yb-5,x2:xw(30000),y2:yb+5,stroke:'#78716c'},svg);S('line',{x1:W-1,y1:yb-5,x2:W-1,y2:yb+5,stroke:'#78716c'},svg);TX(svg,W,yb+18,'Terahertz-Bereich: 30 µm bis 1 mm (0,3 bis 10 THz)','',{class:'lbl','text-anchor':'end','font-size':12});
  TX(svg,0,yb+18,'logarithmische Wellenlängenskala','',{class:'lbl mut','font-size':12});
@@ -565,8 +569,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&
   const pts=grid.map(l=>X(l).toFixed(1)+','+Y(M(l,Tk)/sc).toFixed(1));path.setAttribute('d','M'+pts.join('L'));
   fam.setAttribute('display',famOn?'':'none');
   if(famOn){fam.innerHTML='';[100,200,300,500,1000,2000,3000,4000,5000,6000].forEach(t=>{if(Math.abs(t-Tk)<1)return;const m=Math.max(...grid.map(l=>M(l,t)));S('path',{d:'M'+grid.map(l=>X(l).toFixed(1)+','+Y(M(l,t)/(norm?m:ref)).toFixed(1)).join('L')},fam);});}
-  const lm=2897.77/Tk*1e6;mk.setAttribute('x1',X(clamp(lm/1e3,.1,100)));mk.setAttribute('x2',X(clamp(lm/1e3,.1,100)));mk.setAttribute('y1',Tp);mk.setAttribute('y2',Tp+PH);
-  mkT.setAttribute('x',clamp(X(lm/1e3),L+4,L+PW-150));mkT.setAttribute('y',Tp+PH-10);mkT.textContent='Maximum bei '+fmt(lm);
+  const lm=2897.77/Tk*1e3;mk.setAttribute('x1',X(clamp(lm/1e3,.1,100)));mk.setAttribute('x2',X(clamp(lm/1e3,.1,100)));mk.setAttribute('y1',Tp);mk.setAttribute('y2',Tp+PH);
+  mkT.setAttribute('x',clamp(X(clamp(lm/1e3,.1,100))+6,L+4,L+PW-140));mkT.setAttribute('y',Tp+18);mkT.textContent='Maximum bei '+fmt(lm);
   const pk=grid.reduce((a,b)=>M(a,Tk)>M(b,Tk)?a:b);lab.setAttribute('x',clamp(X(pk)+8,L,L+PW-120));lab.setAttribute('y',clamp(Y(M(pk,Tk)/sc)-10,Tp+14,Tp+PH));lab.textContent='T = '+de(Tk,0)+' K';
   yl.textContent=norm?'spektrale Ausstrahlung, normiert':'spektrale Ausstrahlung, bezogen auf 6000 K';
   function fmt(nm){return nm<1000?de(nm,0)+' nm':nm<1e5?de(nm/1000,nm<1e4?1:0)+' µm':de(nm/1e6,1)+' mm';}
@@ -606,11 +610,12 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&
   ['Heizkörper',58,'rect',{x:330,y:206,width:110,height:94,rx:5,fill:'#fafaf9',stroke:'#a8a29e','stroke-width':2}],
   ['Eiswürfel',-6,'rect',{x:520,y:262,width:76,height:38,rx:4,fill:'#e0f2fe',stroke:'#7dd3fc','stroke-width':2}],
   ['Fenster',11,'rect',{x:680,y:90,width:150,height:170,fill:'#bae6fd',stroke:'#78716c','stroke-width':6}],
-  ['Stirn',36.6,'circle',{cx:930,cy:196,r:27,fill:'#fcd9bd',stroke:'#b45309','stroke-width':2}],['Stirn',36.6,'path',{d:'M890,380 Q890,250 930,240 Q970,250 970,380 Z',fill:'#3b5bdb'}]];
+  ['Stirn',36.6,'circle',{cx:930,cy:212,r:27,fill:'#fcd9bd',stroke:'#b45309','stroke-width':2}],['Stirn',36.6,'path',{d:'M886,380 Q886,258 930,250 Q974,258 974,380 Z',fill:'#3b5bdb'}]];
  objs.forEach(o=>{const e=S(o[2],o[3],svg);e.dataset.n=o[0];e.dataset.t=o[1];});
+ S('circle',{cx:930,cy:205,r:5,fill:'#b45309',opacity:.5,style:'pointer-events:none'},svg);
  for(let i=0;i<9;i++)S('line',{x1:342+i*12,y1:214,x2:342+i*12,y2:292,stroke:'#d6d3d1','stroke-width':3},svg).setAttribute('pointer-events','none');
  S('line',{x1:755,y1:90,x2:755,y2:260,stroke:'#78716c','stroke-width':4,style:'pointer-events:none'},svg);S('line',{x1:680,y1:175,x2:830,y2:175,stroke:'#78716c','stroke-width':4,style:'pointer-events:none'},svg);
- [['Kaffeetasse',142,330],['Heizkörper',385,330],['Eiswürfel',558,330],['Fenster',755,278],['Stirn',930,160]].forEach(l=>TX(svg,l[1],l[2],l[0],{class:'lbl','text-anchor':'middle',style:'pointer-events:none'}));
+ [['Kaffeetasse',142,330],['Heizkörper',385,330],['Eiswürfel',558,330],['Fenster',755,284],['Stirn',930,172]].forEach(l=>TX(svg,l[1],l[2],l[0],{class:'lbl','text-anchor':'middle',style:'pointer-events:none'}));
  const gun=S('g',{},svg);S('path',{d:'M500,350 h40 l-6,-14 h-28 z',fill:'#44403c'},gun);S('rect',{x:492,y:350,width:56,height:8,rx:3,fill:'#1c1917'},gun);TX(svg,520,376,'Infrarot­thermometer',{class:'lbl mut','text-anchor':'middle','font-size':11});
  const beam=S('line',{x1:520,y1:350,x2:520,y2:350,stroke:'#c2410c','stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.8},svg),dot=S('circle',{r:5,fill:'#c2410c'},svg);
 
@@ -709,7 +714,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&
 
 /* ===== Start ===== */
 show((parseInt(location.hash.slice(1))||1)-1,true);
-requestAnimationFrame(loop);
+kick();
 </script>
 </body>
 </html>
