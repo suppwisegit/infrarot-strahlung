@@ -430,7 +430,7 @@ svg{display:block}svg text{font-family:inherit}
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],NS='http://www.w3.org/2000/svg';
 const S=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
-const TX=(p,x,y,txt,a={})=>{if(typeof a==='string')a=arguments[4]||{};const e=S('text',{x,y,...a},p);e.textContent=txt;return e;};
+const TX=(p,x,y,txt,a={},b)=>{if(typeof a==='string')a=b||{};const e=S('text',{x,y,...a},p);e.textContent=txt;return e;};
 const de=(x,d=0)=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const C1=2*Math.PI*6.62607015e-34*2.99792458e8**2,C2=6.62607015e-34*2.99792458e8/1.380649e-23,SIG=5.670374419e-8;
