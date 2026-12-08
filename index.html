@@ -76,6 +76,8 @@ svg{display:block}svg text{font-family:inherit}
 <linearGradient id="irfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dc2626" stop-opacity=".45"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient>
 <linearGradient id="pal" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".2" stop-color="#6d28d9"/><stop offset=".4" stop-color="#e11d48"/><stop offset=".6" stop-color="#f97316"/><stop offset=".8" stop-color="#fde047"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#d6d3d1" stroke-width="2"/></pattern>
+<radialGradient id="dustv"><stop offset="0" stop-color="#52525b" stop-opacity=".92"/><stop offset=".55" stop-color="#52525b" stop-opacity=".6"/><stop offset="1" stop-color="#52525b" stop-opacity="0"/></radialGradient>
+<radialGradient id="dusti"><stop offset="0" stop-color="#9a3412" stop-opacity=".5"/><stop offset=".55" stop-color="#9a3412" stop-opacity=".3"/><stop offset="1" stop-color="#9a3412" stop-opacity="0"/></radialGradient>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
 </defs></svg>
 
@@ -660,8 +662,8 @@ requestAnimationFrame(rafLoop);setInterval(kick,100);
  for(let i=0;i<460;i++)stars.push({x:rng()*620,y:rng()*320,b:Math.pow(rng(),2.4)+.05,cool:rng()<.5});
  const blobs=[[150,110,120,70],[330,200,150,80],[470,90,100,60]];
  const dust=(x,y)=>clamp(blobs.reduce((s,b)=>s+Math.exp(-(((x-b[0])/b[2])**2+((y-b[1])/b[3])**2)*2.2),0),0,1);
- const dv=S('g',{fill:'#3f3f46'},svg),di=S('g',{fill:'#7c2d12'},svg);
- blobs.forEach(b=>{const e=S('ellipse',{cx:b[0],cy:b[1],rx:b[2],ry:b[3]},dv);S('ellipse',{cx:b[0],cy:b[1],rx:b[2],ry:b[3]},di);});
+ const dv=S('g',{fill:'url(#dustv)'},svg),di=S('g',{fill:'url(#dusti)'},svg);
+ blobs.forEach(b=>{const e=S('ellipse',{cx:b[0],cy:b[1],rx:b[2]*1.5,ry:b[3]*1.5},dv);S('ellipse',{cx:b[0],cy:b[1],rx:b[2]*1.5,ry:b[3]*1.5},di);});
  const gv=S('g',{},svg),gi=S('g',{},svg);
  stars.forEach(s=>{s.cv=S('circle',{cx:s.x,cy:s.y,r:.7+s.b*1.7,fill:s.b>.6?'#fff':'#dbeafe'},gv);s.ci=S('circle',{cx:s.x,cy:s.y,r:.7+s.b*1.7,fill:s.b>.6?'#ffedd5':'#fdba74'},gi);});
  dv.id='sfDustV';di.id='sfDustI';gv.id='sfVis';gi.id='sfIr';
