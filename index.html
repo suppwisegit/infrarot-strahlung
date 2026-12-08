@@ -564,7 +564,7 @@ requestAnimationFrame(rafLoop);setInterval(kick,100);
   $('#pTemp').textContent=de(Tk,0)+' K';$('#pTempC').textContent=de(Tk-273.15,Tk<1000?1:0)+' °C';
   $('#pMax').textContent=fmt(lm);const ir=frac(Tk,780e-9),vi=frac(Tk,380e-9,780e-9);$('#pIR').textContent=fracLabel(ir);$('#pVis').textContent=fracLabel(vi);
   const tot=SIG*Tk**4;$('#pTot').textContent=tot>=1e6?de(tot/1e6,tot>=1e7?0:1)+' MW/m²':tot>=1e3?de(tot/1e3,tot>=1e4?0:1)+' kW/m²':de(tot,0)+' W/m²';
-  $('#pNote').textContent=Tk>3000?'Heiße Oberfläche wie die der Sonne: die größte Leistung liegt im Sichtbaren, aber ein erheblicher Anteil im Infraroten.':Tk>250?'Raumtemperatur: Fast die gesamte Wärmestrahlung liegt im Infraroten, das Maximum bei rund 10 µm. Das Auge kann sie nicht sehen, die Haut spürt sie.':'Kaltes Objekt: Das Maximum liegt weit im Infraroten. Solche Objekte sind nur mit Infraroteleskopen zu sehen.';
+  $('#pNote').textContent=Tk>3000?'Heiße Oberfläche wie die der Sonne: Beim idealen schwarzen Körper mit 5778 K liegen gut 40 % der Strahlung im Infraroten. Beim gemessenen Sonnenspektrum sind es nach Angabe des Arbeitsblatts etwa 50 %.':Tk>250?'Raumtemperatur: Fast die gesamte Wärmestrahlung liegt im Infraroten, das Maximum bei rund 10 µm. Das Auge kann sie nicht sehen, die Haut spürt sie.':'Kaltes Objekt: Das Maximum liegt weit im Infraroten. Solche Objekte sind nur mit Infraroteleskopen zu sehen.';
   $('#pT').value=Math.round(1000*Math.log(Tk/100)/Math.log(60));}
  $('#pT').oninput=e=>{Tk=100*Math.pow(60,e.target.value/1000);draw();};
  $$('.seg[data-t]').forEach(b=>b.onclick=()=>{Tk=+b.dataset.t;draw();});
