@@ -1,0 +1,16 @@
+{
+  "nebel-sichtbar": {
+    "title": "Messier 16 (Eagle Nebula).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Messier_16_(Eagle_Nebula).jpg",
+    "license": "CC BY 4.0",
+    "artist": "ESO/M.McCaughrean &amp; M.Andersen (AIP)",
+    "size": 358058
+  },
+  "nebel-infrarot": {
+    "title": "Infrared Eagle Nebula.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Infrared_Eagle_Nebula.jpg",
+    "license": "Public domain",
+    "artist": "NASA/JPL-Caltech/N. Flagey (IAS/SSC) &amp; A. Noriega-Crespo (SSC/Caltech)",
+    "size": 248284
+  }
+}

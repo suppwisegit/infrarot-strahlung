@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrarotstrahlung · Interaktive Folien</title>
+<style>
+:root{--ink:#1c1917;--muted:#57534e;--line:#e7e5e4;--paper:#fff;--wash:#f5f5f4;--ir:#c2410c;--ir-soft:#fff1e8;--vis:#1d4ed8;--ok:#15803d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#e9e7e4;color:var(--ink);font:18px/1.45 "Segoe UI","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#frame{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;background:var(--paper);position:relative;transform-origin:center center;box-shadow:0 2px 24px rgba(0,0,0,.12);overflow:hidden}
+.slide{position:absolute;inset:0;padding:44px 72px 60px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.hd{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.kicker{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kicker b{color:var(--ir);margin-left:12px}
+h2{font-size:34px;line-height:1.15;margin:0;letter-spacing:-.01em}
+h3{font-size:20px;margin:0 0 8px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.lead{font-size:19px;max-width:78ch;margin:0 0 14px;color:#292524}
+.lead b{color:var(--ink)}
+.grid{display:grid;gap:32px;flex:1;min-height:0;align-items:start}
+.card{border:1px solid var(--line);border-radius:6px;padding:16px 20px;background:#fff}
+.card.sel{border-color:var(--ir)}
+p{margin:0 0 10px}
+ul{margin:0;padding-left:18px;font-size:17px}li{margin:5px 0}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ctrl label{font-size:15px;color:var(--muted)}
+button{font:inherit;font-size:15px;padding:7px 14px;border:1px solid #a8a29e;background:#fff;border-radius:4px;cursor:pointer;color:var(--ink)}
+button:hover{background:var(--wash)}
+button.primary{background:var(--ir);color:#fff;border-color:var(--ir)}
+button.seg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.mini{font-size:12px;padding:2px 9px}
+input[type=range]{accent-color:var(--ir);width:100%}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:16px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:15px;color:var(--muted);margin-top:10px}
+svg{display:block}svg text{font-family:inherit}
+.lbl{font-size:12px;fill:#44403c}.mut{fill:#78716c}.tval{font-size:13px;font-weight:700}
+.grab{cursor:grab}
+#ft{position:absolute;left:72px;right:72px;bottom:14px;height:28px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);gap:8px}
+#ft .r{display:flex;align-items:center;gap:8px}
+#prog{position:absolute;left:0;bottom:0;height:3px;background:var(--ir);transition:width .25s}
+#blank{position:absolute;inset:0;background:#fff;display:none;align-items:flex-start;padding:44px 72px;z-index:5}
+#blank.on{display:flex}
+#blank h1{font-size:48px;margin:0;letter-spacing:-.02em}
+/* Folie 0 */
+#s0 h1{font-size:68px;line-height:1.03;margin:10px 0 18px;letter-spacing:-.025em;max-width:14ch}
+#s0 .sub{font-size:22px;color:#44403c;max-width:52ch;margin:0}
+#s0 .src{font-size:14px;color:var(--muted);margin-top:14px}
+.sweep{animation:sweep 12s linear infinite}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(1040px)}}
+/* Herschel */
+#herschel .lit-only{opacity:0;transition:opacity .6s}
+#herschel.lit .lit-only{opacity:1}
+/* Vergleich */
+.cmp{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;user-select:none;touch-action:none;cursor:ew-resize;aspect-ratio:760/468;background:#000}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmp img.top{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;background:#fff;pointer-events:none}
+.cmp .handle::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.cmp .tag{position:absolute;top:12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:3px;background:rgba(28,25,23,.78);color:#fff;pointer-events:none}
+.cmp .tag.l{left:12px}.cmp .tag.r{right:12px}
+/* Astro */
+#sfVis,#sfIr,#sfDustV,#sfDustI{transition:opacity .5s}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gvb" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#7c3aed"/><stop offset=".16" stop-color="#2563eb"/><stop offset=".3" stop-color="#0ea5e9"/><stop offset=".44" stop-color="#22c55e"/><stop offset=".58" stop-color="#eab308"/><stop offset=".72" stop-color="#f97316"/><stop offset=".9" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/>
+</linearGradient>
+<linearGradient id="gvis" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1040" y2="0"></linearGradient>
+<linearGradient id="irfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dc2626" stop-opacity=".45"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient>
+<linearGradient id="pal" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".2" stop-color="#6d28d9"/><stop offset=".4" stop-color="#e11d48"/><stop offset=".6" stop-color="#f97316"/><stop offset=".8" stop-color="#fde047"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#d6d3d1" stroke-width="2"/></pattern>
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs></svg>
+
+<div id="frame"><div id="stage">
+
+<!-- 0 Titel -->
+<section class="slide on" data-title="Infrarotstrahlung">
+  <div class="body" style="justify-content:center">
+    <div class="kicker">Physik · Elektromagnetische Strahlung</div>
+    <h1>Infrarot­strahlung</h1>
+    <p class="sub">Unsichtbar, aber spürbar: Ihre Anwendungen reichen von der Raumheizung über Wärmebildkameras bis hin zur Infrarot-Astronomie.</p>
+    <p class="src">Inhalt nach dem Arbeitsblatt „Infrarotstrahlung“ (Welt der Physik, 17.04.2009)</p>
+    <svg id="s0band" viewBox="0 0 1040 92" width="1040" height="92" style="margin-top:44px"></svg>
+  </div>
+</section>
+
+<!-- 1 Bereiche -->
+<section class="slide" data-title="Die Bereiche der Infrarotstrahlung">
+  <header class="hd"><div class="kicker">Infrarotstrahlung<b>01</b></div><h2>Die Bereiche der Infrarotstrahlung</h2></header>
+  <div class="body">
+    <svg id="spk" viewBox="0 0 1040 222" width="1040" height="222" style="touch-action:none;cursor:crosshair"></svg>
+    <div class="grid" style="grid-template-columns:1fr 400px;margin-top:10px">
+      <div>
+        <p class="lead">Infrarotstrahlung ist elektromagnetische Strahlung. Sie schließt sich in Richtung größerer Wellenlängen an das sichtbare Licht an und reicht bis zu den Mikrowellen: <b>780 Nanometer bis 1 Millimeter</b>.</p>
+        <p class="lead" style="margin-bottom:0">Eine eindeutige Unterteilung gibt es nicht. Die Einteilungen folgen aus Anwendungen oder physikalischen Phänomenen, deshalb liegen mehrere nebeneinander.</p>
+      </div>
+      <div class="card sel">
+        <dl class="kv">
+          <dt>Wellenlänge</dt><dd id="roL"></dd>
+          <dt>Frequenz</dt><dd id="roF"></dd>
+          <dt>Bereich</dt><dd id="roR"></dd>
+          <dt>Bezeichnung nach DIN 5030</dt><dd id="roD"></dd>
+        </dl>
+        <p class="note" id="roN"></p>
+        <p class="note" style="margin-top:14px">Zeiger über das Spektrum bewegen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Herschel -->
+<section class="slide" data-title="Herschels Nachweisexperiment (1800)">
+  <header class="hd"><div class="kicker">Entdeckung und Nachweismethoden<b>02</b></div><h2>Herschels Nachweisexperiment, 1800</h2></header>
+  <div class="body">
+    <p class="lead" style="margin-bottom:8px">Ein Glasprisma zerlegt Sonnenlicht in seine Farben. Drei <b>geschwärzte Quecksilberthermometer</b> messen an verschiedenen Positionen: niedrigster Wert bei Violett, mittlerer bei Rot, <b>höchster jenseits von Rot</b>. So entdeckte Friedrich Wilhelm Herschel die Infrarotstrahlung.</p>
+    <svg id="herschel" viewBox="0 0 1040 400" width="1040" height="400">
+      <g id="hSun" class="lit-only"><circle cx="62" cy="96" r="26" fill="#fbbf24"/></g>
+      <line class="beam lit-only" x1="90" y1="96" x2="300" y2="96" stroke="#f59e0b" stroke-width="3"/>
+      <rect x="300" y="70" width="8" height="20" fill="#1c1917"/><rect x="300" y="102" width="8" height="20" fill="#1c1917"/>
+      <line class="beam lit-only" x1="308" y1="96" x2="406" y2="96" stroke="#f59e0b" stroke-width="3"/>
+      <polygon points="430,34 378,170 482,170" fill="#e0f2fe" fill-opacity=".75" stroke="#7dd3fc"/>
+      <line class="lit-only" x1="406" y1="96" x2="454" y2="100" stroke="#f59e0b" stroke-width="2"/>
+      <g id="hFan"></g>
+      <g class="lit-only"><rect x="560" y="176" width="380" height="22" fill="url(#gvb)"/><rect x="940" y="176" width="80" height="22" fill="#f5f5f4"/><rect x="940" y="176" width="80" height="22" fill="url(#hatch)" opacity=".6"/><rect x="940" y="176" width="80" height="22" fill="url(#irfade)"/></g>
+      <line x1="940" y1="172" x2="940" y2="202" stroke="#1c1917" stroke-width="1.2"/>
+      <text x="304" y="136" class="lbl mut">Spalt</text><text x="430" y="192" class="lbl mut" text-anchor="middle">Glasprisma</text>
+      <text x="560" y="262" class="lbl">Violett</text><text x="932" y="262" class="lbl" text-anchor="end">Rot</text><text x="1020" y="262" class="lbl" text-anchor="end">Infrarot</text>
+      <g id="hPlot"></g>
+    </svg>
+    <div class="ctrl">
+      <button class="primary" id="hReplay">Erneut abspielen</button>
+      <span style="font-size:14px;color:var(--muted)">Thermometer lassen sich seitlich ziehen. Werte sind ein schematisches Modell, die Reihenfolge entspricht dem Versuch.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Detektoren -->
+<section class="slide" data-title="Thermische und photoelektrische Empfänger">
+  <header class="hd"><div class="kicker">Entdeckung und Nachweismethoden<b>03</b></div><h2>Thermische und photoelektrische Empfänger</h2></header>
+  <div class="body">
+    <div class="ctrl" style="margin:0 0 12px"><button class="primary" id="dFire">IR-Puls aussenden</button><span style="font-size:14px;color:var(--muted)">Beide Empfänger erhalten denselben Puls. Die Kurven darunter zeigen den zeitlichen Verlauf des Signals.</span></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <h3>Thermische Empfänger</h3>
+        <svg viewBox="0 0 460 150" width="460" height="150">
+          <text x="10" y="20" class="lbl">Infrarot­strahlung</text>
+          <line x1="10" y1="34" x2="82" y2="34" stroke="#c2410c" stroke-width="3"/><polygon points="90,34 80,29 80,39" fill="#c2410c"/>
+          <rect x="94" y="14" width="126" height="40" rx="3" fill="#1c1917"/><text x="157" y="38" fill="#fff" text-anchor="middle" class="lbl" style="fill:#fff">Absorber, geschwärzt</text>
+          <rect x="94" y="62" width="126" height="8" fill="#f5f5f4"/><rect id="dHeat" x="94" y="62" width="0" height="8" fill="#f97316"/>
+          <text x="226" y="68" class="lbl mut">Erwärmung</text>
+          <line x1="224" y1="34" x2="240" y2="34" stroke="#78716c"/><polygon points="246,34 238,30 238,38" fill="#78716c"/>
+          <rect x="250" y="10" width="130" height="48" rx="3" fill="#f5f5f4" stroke="#a8a29e"/>
+          <text x="315" y="30" text-anchor="middle" class="lbl">Thermosäule, Bolometer,</text><text x="315" y="46" text-anchor="middle" class="lbl">pyroelektrischer Detektor</text>
+          <line x1="380" y1="34" x2="394" y2="34" stroke="#78716c"/><polygon points="400,34 392,30 392,38" fill="#78716c"/>
+          <rect x="404" y="8" width="52" height="54" rx="3" fill="#fff" stroke="#78716c"/>
+          <line id="dNeedleL" x1="430" y1="58" x2="430" y2="34" stroke="#c2410c" stroke-width="2"/>
+        </svg>
+        <svg viewBox="0 0 460 92" width="460" height="92"><rect x="4" y="4" width="452" height="78" fill="#fafaf9" stroke="#e7e5e4"/><polyline id="dTraceL" fill="none" stroke="#c2410c" stroke-width="2.2"/></svg>
+        <ul>
+          <li>Die Strahlung <b>erwärmt</b> einen Absorber.</li>
+          <li>Die Erwärmung ändert ein elektrisches Signal.</li>
+          <li>Bis heute vielfältig im Einsatz.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Photoelektrische Detektoren</h3>
+        <svg viewBox="0 0 460 150" width="460" height="150">
+          <text x="10" y="20" class="lbl">Infrarot­strahlung</text>
+          <g id="dPh" fill="#c2410c"><circle cx="22" cy="34" r="4"/><circle cx="48" cy="34" r="4"/><circle cx="74" cy="34" r="4"/></g>
+          <rect x="94" y="14" width="126" height="40" rx="3" fill="#dbeafe" stroke="#93c5fd"/>
+          <text x="157" y="28" text-anchor="middle" class="lbl">Halbleiter</text>
+          <line x1="104" y1="44" x2="210" y2="44" stroke="#93c5fd" stroke-dasharray="3 3"/>
+          <circle id="dEl" cx="150" cy="46" r="4.5" fill="#1d4ed8"/>
+          <line x1="224" y1="34" x2="240" y2="34" stroke="#78716c"/><polygon points="246,34 238,30 238,38" fill="#78716c"/>
+          <rect x="250" y="10" width="130" height="48" rx="3" fill="#f5f5f4" stroke="#a8a29e"/>
+          <text x="315" y="30" text-anchor="middle" class="lbl">Änderung von Photo­leitfähigkeit</text><text x="315" y="46" text-anchor="middle" class="lbl">oder Photospannung</text>
+          <line x1="380" y1="34" x2="394" y2="34" stroke="#78716c"/><polygon points="400,34 392,30 392,38" fill="#78716c"/>
+          <rect x="404" y="8" width="52" height="54" rx="3" fill="#fff" stroke="#78716c"/>
+          <line id="dNeedleR" x1="430" y1="58" x2="430" y2="34" stroke="#1d4ed8" stroke-width="2"/>
+        </svg>
+        <svg viewBox="0 0 460 92" width="460" height="92"><rect x="4" y="4" width="452" height="78" fill="#fafaf9" stroke="#e7e5e4"/><polyline id="dTraceR" fill="none" stroke="#1d4ed8" stroke-width="2.2"/></svg>
+        <ul>
+          <li>Die Strahlung wird in einem Halbleiter <b>absorbiert</b> (innerer lichtelektrischer Effekt).</li>
+          <li>Gekühlte Halbleiterempfänger: sehr hohe Empfindlichkeit und Genauigkeit.</li>
+          <li>Nachweis extrem schwacher Strahlung, z. B. in der Astronomie.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Den Fortschritt der Infrarotspektroskopie prägten empfindlichere Empfänger und neue Methoden der spektralen Zerlegung: Gitter-Spektrometer und Fourier-Transform-Spektrometer.</p>
+  </div>
+</section>
+
+<!-- 4 Planck -->
+<section class="slide" data-title="Wärmestrahlung eines schwarzen Körpers">
+  <header class="hd"><div class="kicker">Wärmestrahlung eines schwarzen Körpers<b>04</b></div><h2>Plancksches Strahlungsgesetz: heißer Körper, kürzere Wellen</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:700px 1fr">
+      <svg id="planck" viewBox="0 0 700 440" width="700" height="440"></svg>
+      <div>
+        <div class="big" id="pTemp">293 K</div>
+        <div class="note" id="pTempC" style="margin-top:0">20 °C</div>
+        <input type="range" id="pT" min="0" max="1000" value="500" style="margin:14px 0 4px">
+        <div class="ctrl" style="margin-top:0">
+          <button class="seg" data-t="100">100 K</button><button class="seg" data-t="293">Raumtemperatur</button><button class="seg" data-t="5778">Sonne</button>
+        </div>
+        <div class="ctrl"><label>Skala</label><button class="seg on" id="pNorm">Normiert</button><button class="seg" id="pAbs">Absolut</button><label><input type="checkbox" id="pFam" style="accent-color:var(--ir)"> alle Kurven</label></div>
+        <dl class="kv" style="margin-top:14px">
+          <dt>Maximum bei (Wien)</dt><dd id="pMax"></dd>
+          <dt>Anteil infrarot (über 780 nm)</dt><dd id="pIR"></dd>
+          <dt>Anteil sichtbar</dt><dd id="pVis"></dd>
+          <dt>Gesamtstrahlung</dt><dd id="pTot"></dd>
+        </dl>
+        <p class="note" id="pNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Adlernebel -->
+<section class="slide" data-title="Adlernebel: sichtbar und infrarot">
+  <header class="hd"><div class="kicker">Anwendungen · Astronomie<b>05</b></div><h2>Im Infraroten leuchten mehr Sterne</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:760px 1fr">
+      <div class="cmp" id="cmp" style="--p:50%"><img src="img/nebel-infrarot.jpg" alt="Adlernebel im Infraroten"><img class="top" src="img/nebel-sichtbar.jpg" alt="Adlernebel im sichtbaren Licht"><div class="handle"></div><span class="tag l">Sichtbares Licht</span><span class="tag r">Infrarot</span></div>
+      <div>
+        <p class="lead" style="font-size:18px">Zwei Aufnahmen desselben Sternnebels, des <b>Adlernebels</b>. Im sichtbaren Licht sind deutlich weniger Sterne zu erkennen.</p>
+        <p class="lead" style="font-size:18px;margin-bottom:0">Dunkle Staubwolken halten sichtbares Licht zurück. Infrarotstrahlung wird davon <b>weniger abgeschwächt</b> und zeigt die Sterne dahinter.</p>
+        <p class="note">Balken mit der Maus oder dem Finger ziehen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Heizen -->
+<section class="slide" data-title="Infrarot als Wärmequelle">
+  <header class="hd"><div class="kicker">Anwendungen · Wärmeerzeugung<b>06</b></div><h2>Infrarotquellen zur Wärmeerzeugung</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:660px 1fr">
+      <svg id="heiz" viewBox="0 0 660 420" width="660" height="420">
+        <rect x="30" y="50" width="280" height="300" fill="#fafaf9" stroke="#d6d3d1"/><line x1="30" y1="340" x2="310" y2="340" stroke="#a8a29e" stroke-width="2"/>
+        <rect id="hzPanel" x="95" y="58" width="150" height="10" rx="2" fill="#d6d3d1" stroke="#78716c"/>
+        <g id="hzRays" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="2 8"></g>
+        <circle cx="170" cy="262" r="13" fill="#fcd9bd" stroke="#b45309"/><path d="M170,275 V322 M170,286 L150,306 M170,286 L190,306 M170,322 L156,340 M170,322 L184,340" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <text x="170" y="60" class="lbl mut" text-anchor="middle" dy="-8">Infrarotpanel</text>
+        <text x="258" y="200" class="lbl" text-anchor="middle">Luft: 18 °C</text>
+        <text x="170" y="384" class="lbl" text-anchor="middle">Raumheizung (privat)</text>
+        <text x="150" y="330" class="lbl mut" text-anchor="end">Oberflächen</text>
+        <line x1="390" y1="330" x2="640" y2="330" stroke="#78716c" stroke-width="2"/>
+        <g fill="#a8a29e"><circle cx="410" cy="340" r="5"/><circle cx="470" cy="340" r="5"/><circle cx="530" cy="340" r="5"/><circle cx="590" cy="340" r="5"/><circle cx="635" cy="340" r="5"/></g>
+        <rect id="hzOven" x="465" y="150" width="140" height="12" rx="2" fill="#d6d3d1" stroke="#78716c"/>
+        <g id="hzRays2" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="2 8"></g>
+        <rect id="hzPart" x="392" y="314" width="34" height="16" rx="2" fill="#cbd5e1" stroke="#64748b"/>
+        <text x="535" y="140" class="lbl mut" text-anchor="middle">Infrarotofen</text>
+        <text x="515" y="384" class="lbl" text-anchor="middle" id="hzState">Lack: 0 % gehärtet</text>
+        <text x="515" y="406" class="lbl mut" text-anchor="middle">Materialtrocknung und Lackhärtung (Industrie)</text>
+      </svg>
+      <div>
+        <p class="lead" style="font-size:18px">Infrarotstrahlungsquellen sind weit verbreitet: im <b>privaten Bereich zur Raumheizung</b> und in der Industrie in der thermischen Prozesstechnik, zum Beispiel zur <b>Materialtrocknung und Lackhärtung</b>.</p>
+        <p class="note" style="margin-top:0">Die Strahlung erwärmt vor allem die Oberflächen, die sie direkt trifft.</p>
+        <div class="card">
+          <label for="hzP" style="font-size:15px;color:var(--muted)">Strahlungsleistung</label>
+          <input type="range" id="hzP" min="0" max="100" value="70">
+          <p class="note" id="hzRead" style="margin-top:6px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Berührungslos messen -->
+<section class="slide" data-title="Berührungslose Temperaturmessung">
+  <header class="hd"><div class="kicker">Anwendungen · Messung<b>07</b></div><h2>Temperatur ohne Berührung messen</h2></header>
+  <div class="body">
+    <p class="lead" style="margin-bottom:8px">Ein erheblicher Teil der Wärmestrahlung eines Körpers liegt im Infraroten. Ein Infrarotthermometer wertet diese Strahlung aus und zeigt die Temperatur <b>berührungslos</b> an.</p>
+    <div style="position:relative">
+      <svg id="irGun" viewBox="0 0 1040 380" width="1040" height="380" style="touch-action:none;cursor:crosshair"></svg>
+      <div class="card sel" style="position:absolute;right:16px;top:16px;min-width:230px;padding:12px 18px"><div class="note" id="tgName" style="margin:0">Auf ein Objekt zeigen</div><div class="big" id="tgVal" style="font-size:40px">20,0 °C</div></div>
+    </div>
+    <p class="note">Spezialfälle: das Ohrthermometer zur schnellen Fiebermessung. In der Industrie: Überwachung und Steuerung thermischer Prozesse. (Schematische Szene, Zeiger oder Finger über das Bild bewegen.)</p>
+  </div>
+</section>
+
+<!-- 8 Thermografie -->
+<section class="slide" data-title="Thermografie">
+  <header class="hd"><div class="kicker">Anwendungen · Thermografie<b>08</b></div><h2>Thermografie: das Wärmebild</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:700px 1fr">
+      <svg id="thermo" viewBox="0 0 700 440" width="700" height="440" style="touch-action:none"></svg>
+      <div>
+        <p class="lead" style="font-size:18px">Wird die von einem Objekt ausgehende Infrarotstrahlung in ein „Wärmebild“ umgesetzt, spricht man von <b>Thermografie</b>.</p>
+        <p class="lead" style="font-size:18px;margin-bottom:0">Einsatz in Diagnose und Instandhaltung: <b>Wärmeverluste von Gebäuden</b> erkennen oder ein <b>defektes Bauteil</b> in einer elektrischen Schaltanlage nachweisen.</p>
+        <div class="card">
+          <label for="thBlend" style="font-size:15px;color:var(--muted)">Sichtbares Licht ←→ Wärmebild</label>
+          <input type="range" id="thBlend" min="0" max="100" value="100">
+          <p class="note" id="thName" style="margin-top:6px">Auf eine Zone zeigen, um die Temperatur abzulesen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Chemie -->
+<section class="slide" data-title="Chemische Analyse">
+  <header class="hd"><div class="kicker">Anwendungen · Chemie<b>09</b></div><h2>Moleküle in Schwingung: das IR-Spektrum</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:420px 1fr">
+      <div>
+        <svg id="mol" viewBox="0 0 420 290" width="420" height="290">
+          <line id="b1" stroke="#78716c" stroke-width="4"/><line id="b2" stroke="#78716c" stroke-width="4"/>
+          <text x="210" y="34" class="lbl mut" text-anchor="middle">Wassermolekül (H₂O), stark vergrößert</text>
+          <circle id="h1" r="11" fill="#fff" stroke="#1c1917" stroke-width="1.5"/><circle id="h2" r="11" fill="#fff" stroke="#1c1917" stroke-width="1.5"/>
+          <circle cx="210" cy="190" r="17" fill="#dc2626"/>
+          <text id="mL1" x="210" y="272" class="lbl" text-anchor="middle"></text>
+        </svg>
+        <div class="ctrl"><button class="seg on" data-m="0">Symmetrisch</button><button class="seg" data-m="1">Asymmetrisch</button><button class="seg" data-m="2">Biegeschwingung</button></div>
+        <p class="note" id="mNote" style="margin-top:8px">Symmetrische Streckschwingung, 3657 cm⁻¹</p>
+      </div>
+      <div>
+        <svg id="spec" viewBox="0 0 560 300" width="560" height="300"></svg>
+        <div class="ctrl"><label for="conc">Konzentration</label><input type="range" id="conc" min="10" max="100" value="60" style="width:220px"><span class="note" id="concV" style="margin:0">60 %</span></div>
+        <p class="note" style="margin-top:8px">Infrarotstrahlung versetzt die Moleküle in Schwingung und Rotation. Jede Verbindung absorbiert bei ihren eigenen Wellenzahlen: die Grundlage der <b>chemischen Analyse</b>. Tiefer die Bande, höher die <b>Konzentration</b>. (Schematisches Spektrum.)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Astronomie -->
+<section class="slide" data-title="Infrarot-Astronomie">
+  <header class="hd"><div class="kicker">Anwendungen · Astronomie<b>10</b></div><h2>Infrarot-Astronomie</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:620px 1fr;gap:24px">
+      <svg id="sky" viewBox="0 0 620 320" width="620" height="320" style="border:1px solid var(--line);border-radius:6px"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><button class="seg on" id="aVis">Sichtbares Licht</button><button class="seg" id="aIR">Infrarot</button></div>
+        <div class="ctrl"><label for="dust">Interstellarer Staub</label><input type="range" id="dust" min="0" max="100" value="60" style="width:170px"></div>
+        <dl class="kv" style="margin-top:12px"><dt>Sterne sichtbar</dt><dd id="aNV"></dd><dt>Sterne im Infraroten</dt><dd id="aNI"></dd></dl>
+        <p class="note" style="margin-top:10px">Die Infrarotspektroskopie dient auch in der Astronomie zur Identifikation chemischer Verbindungen. Sie zeigt <b>kalte Objekte</b> (einige 100 Kelvin), die im sichtbaren Licht nicht leuchten. Ein Körper mit 100 K strahlt am stärksten bei etwa 29 µm.</p>
+      </div>
+    </div>
+    <svg id="win" viewBox="0 0 1040 104" width="1040" height="104" style="margin-top:6px"></svg>
+  </div>
+</section>
+
+<!-- 11 Elektronik -->
+<section class="slide" data-title="Lichtschranke, Fernbedienung, Glasfaser">
+  <header class="hd"><div class="kicker">Anwendungen · Elektronik<b>11</b></div><h2>Lichtschranke, Fernbedienung, Glasfaser</h2></header>
+  <div class="body">
+    <p class="lead" style="margin-bottom:6px">In der Elektronik und Datenübertragung wird <b>NIR-Strahlung</b> für Lichtschranken, optische Schnittstellen und Fernbedienungen genutzt. Glasfasern arbeiten bei <b>1,55 Mikrometern</b>.</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:20px">
+      <div class="card" style="padding:12px 14px">
+        <svg viewBox="0 0 320 236" width="320" height="236">
+          <rect x="190" y="34" width="112" height="76" rx="4" fill="#1c1917"/><rect id="rcScreen" x="197" y="41" width="98" height="56" fill="#44403c"/>
+          <text id="rcCh" x="246" y="76" fill="#fff" text-anchor="middle" font-size="18" font-weight="700"></text>
+          <g id="rcVol"></g>
+          <text x="246" y="132" class="lbl mut" text-anchor="middle">Fernseher</text>
+          <rect x="40" y="166" width="36" height="62" rx="5" fill="#44403c"/><circle cx="58" cy="182" r="6" fill="#f87171"/><circle cx="58" cy="200" r="5" fill="#a8a29e"/><circle cx="58" cy="216" r="5" fill="#a8a29e"/>
+          <polygon id="rcCone" points="76,176 190,62 190,96" fill="#c2410c" opacity="0"/>
+          <circle id="rcPulse" cx="76" cy="176" r="5" fill="#c2410c" opacity="0"/>
+          <text x="58" y="246" class="lbl mut" text-anchor="middle" style="display:none">.</text>
+        </svg>
+        <div class="ctrl"><button data-rc="pwr">Ein/Aus</button><button data-rc="up">Programm +</button><button data-rc="vol">Lauter</button></div>
+        <p class="note" style="margin-top:6px">Fernbedienung: unsichtbare IR-Impulse.</p>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <svg viewBox="0 0 320 236" width="320" height="236">
+          <line id="lbBeam" x1="74" y1="120" x2="246" y2="120" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="6 5"/>
+          <rect x="30" y="98" width="44" height="44" rx="4" fill="#44403c"/><text x="52" y="125" fill="#fff" text-anchor="middle" class="lbl" style="fill:#fff">S</text>
+          <rect x="246" y="98" width="44" height="44" rx="4" fill="#44403c"/><text x="268" y="125" fill="#fff" text-anchor="middle" class="lbl" style="fill:#fff">E</text>
+          <circle id="lbLed" cx="268" cy="160" r="6" fill="#15803d"/>
+          <rect id="lbBox" x="146" y="22" width="30" height="46" rx="3" fill="#b45309"/>
+          <text x="161" y="14" class="lbl mut" text-anchor="middle">Objekt</text>
+          <text x="268" y="182" class="lbl" text-anchor="middle">Ausgang</text><text id="lbOut" x="268" y="204" style="font-size:18px;font-weight:700" text-anchor="middle">1</text>
+          <text x="100" y="232" class="lbl" text-anchor="middle">Unterbrochen:</text><text id="lbCount" x="190" y="232" style="font-size:15px;font-weight:700" text-anchor="middle">0-mal</text>
+        </svg>
+        <div class="ctrl"><button id="lbBtn">Strahl unterbrechen</button></div>
+        <p class="note" style="margin-top:6px">Lichtschranke: unterbricht ein Objekt den Strahl, springt der Ausgang.</p>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <svg viewBox="0 0 320 236" width="320" height="236">
+          <path d="M16,150 C90,150 110,86 170,86 C230,86 250,150 304,150" fill="none" stroke="#7dd3fc" stroke-width="26" stroke-linecap="round" opacity=".45"/>
+          <path id="foPath" d="M16,150 L70,150 L120,104 L170,104 L220,128 L270,150 L304,150" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <g fill="#fbbf24"><circle r="5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#foPath"/></animateMotion></circle><circle r="5"><animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#foPath"/></animateMotion></circle><circle r="5"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite"><mpath href="#foPath"/></animateMotion></circle></g>
+          <text x="160" y="200" class="lbl" text-anchor="middle">Glasfaser, Wellenlänge 1,55 µm</text>
+          <text x="160" y="222" class="lbl mut" text-anchor="middle">Das Licht wird an der Grenzfläche reflektiert.</text>
+        </svg>
+        <p class="note" style="margin-top:6px">Optische Datenübertragung mit Glasfasern.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Quellen -->
+<section class="slide" data-title="Quellen">
+  <header class="hd"><div class="kicker">Quellen<b>12</b></div><h2>Quellen und Bildnachweise</h2></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div>
+        <h3>Text</h3>
+        <ul>
+          <li>Arbeitsblatt „Infrarotstrahlung“ (Physik), mit Markierungen im Unterricht.</li>
+          <li>Welt der Physik: Infrarotstrahlung, 17.04.2009 (Quellenangabe auf dem Arbeitsblatt).</li>
+          <li>Kenndaten: Planck-, Wien- und Stefan-Boltzmann-Gesetz, aus Naturkonstanten berechnet.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bilder</h3>
+        <ul id="credits"><li>Adlernebel sichtbar: ESO/M. McCaughrean &amp; M. Andersen (AIP), CC BY 4.0.</li><li>Adlernebel infrarot: NASA/JPL-Caltech/N. Flagey (IAS/SSC) &amp; A. Noriega-Crespo (SSC/Caltech), gemeinfrei.</li></ul>
+        <p class="note">Alle übrigen Grafiken sind eigene schematische Darstellungen. Kursiv gedruckte Messwerte im Herschel-Versuch und im IR-Spektrum sind Modellwerte zur Veranschaulichung.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="blank"><h1 id="blankTitle">Infrarotstrahlung</h1></div>
+<div id="ft">
+  <div class="r"><button class="mini" id="bPrev">‹</button><button class="mini" id="bNext">›</button><button class="mini" id="bBlank">E Erklärfolie</button><button class="mini" id="bFS">F Vollbild</button></div>
+  <div class="r"><span id="counter"></span></div>
+</div>
+<div id="prog"></div>
+</div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],NS='http://www.w3.org/2000/svg';
+const S=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const TX=(p,x,y,txt,a={})=>{const e=S('text',{x,y,...a},p);e.textContent=txt;return e;};
+const de=(x,d=0)=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const C1=2*Math.PI*6.62607015e-34*2.99792458e8**2,C2=6.62607015e-34*2.99792458e8/1.380649e-23,SIG=5.670374419e-8;
+const VIS=[[380,'#7c3aed'],[440,'#2563eb'],[490,'#0ea5e9'],[530,'#22c55e'],[575,'#eab308'],[610,'#f97316'],[690,'#dc2626'],[780,'#7f1d1d']];
+const lerp=(a,b,t)=>a+(b-a)*t;
+function lerpColor(a,b,t){const h=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];const A=h(a),B=h(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')';}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+
+/* ===== Gerüst: Folien, Tasten, Vollbild, Skalierung ===== */
+const slides=$$('.slide'),N=slides.length,ticks={},enters={};
+let cur=0,blankOn=false;
+function show(i,keep){cur=(i+N)%N;slides.forEach((s,k)=>s.classList.toggle('on',k===cur));$('#counter').textContent=(cur+1)+' / '+N;$('#prog').style.width=((cur+1)/N*100)+'%';$('#blankTitle').textContent=slides[cur].dataset.title;if(enters[cur])enters[cur]();if(!keep)history.replaceState(null,'','#'+(cur+1));}
+function setBlank(b){blankOn=b;$('#blank').classList.toggle('on',b);}
+function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(k==='e'||k==='E'){setBlank(!blankOn);return;}
+ if(k==='Escape'){setBlank(false);return;}
+ if(k==='f'||k==='F'){toggleFS();return;}
+ if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setBlank(false);show(cur+1);}
+ else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();setBlank(false);show(cur-1);}
+ else if(k==='Home')show(0);else if(k==='End')show(N-1);});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=N&&n-1!==cur){setBlank(false);show(n-1,true);}});
+$('#bPrev').onclick=()=>{setBlank(false);show(cur-1);};$('#bNext').onclick=()=>{setBlank(false);show(cur+1);};
+$('#bBlank').onclick=()=>setBlank(!blankOn);$('#bFS').onclick=toggleFS;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur();});
+document.addEventListener('pointerup',e=>{const r=e.target.closest&&e.target.closest('input[type=range]');if(r)setTimeout(()=>r.blur(),0);});
+/* Wischen auf dem Handy */
+let sw=null;$('#stage').addEventListener('pointerdown',e=>{if(e.target.closest('input,button,.cmp,.thermo,svg'))return;sw=e.clientX;});
+$('#stage').addEventListener('pointerup',e=>{if(sw==null)return;const d=e.clientX-sw;sw=null;if(Math.abs(d)>60){setBlank(false);show(cur+(d<0?1:-1));}});
+function fit(){$('#stage').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')';}
+addEventListener('resize',fit);fit();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!blankOn&&ticks[cur])ticks[cur](dt);requestAnimationFrame(loop);}
+
+/* ===== Farbverlauf fürs Sichtbare (absolute Koordinaten) ===== */
+(function(){const g=$('#gvis'),L0=Math.log(380),L1=Math.log(1e6);VIS.forEach(c=>S('stop',{offset:(100*(Math.log(c[0])-L0)/(L1-L0)).toFixed(2)+'%','stop-color':c[1]},g));})();
+
+/* ===== 0 Titelband ===== */
+(function(){const s=$('#s0band');S('rect',{x:0,y:30,width:95,height:26,fill:'url(#gvis)'},s);S('rect',{x:95,y:30,width:945,height:26,fill:'#f5f5f4'},s);S('rect',{x:95,y:30,width:945,height:26,fill:'url(#hatch)',opacity:.55},s);S('line',{x1:95,y1:24,x2:95,y2:62,stroke:'#1c1917','stroke-width':1.5},s);
+ TX(s,0,80,'sichtbar: 380 bis 780 nm','',{class:'lbl'});TX(s,1032,80,'Infrarot: 780 nm bis 1 mm','',{class:'lbl','text-anchor':'end'});TX(s,110,80,'→ →',{class:'lbl mut'});
+ const sw=S('line',{x1:-4,y1:22,x2:-4,y2:64,stroke:'#c2410c','stroke-width':2.5,class:'sweep'},s);})();
+
+/* ===== 1 Bereiche ===== */
+(function(){const svg=$('#spk'),W=1040,xw=l=>W*Math.log(l/380)/Math.log(1e6/380);
+ const rows=[[12,'Gebräuchliche Einteilung',[['NIR: 780 nm bis 3 µm',780,3000],['MIR: 3 bis 50 µm',3000,50000],['FIR: 50 µm bis 1 mm',50000,1e6]],26],
+            [58,'Bezeichnung nach DIN 5030',[['IR-A|0,78 bis 1,4 µm',780,1400],['IR-B|1,4 bis 3 µm',1400,3000],['IR-C|3 µm bis 1 mm',3000,1e6]],34]];
+ const bars=[];
+ rows.forEach(r=>{TX(svg,0,r[0],r[1],{class:'lbl mut','font-size':11});r[2].forEach(it=>{const y=r[0]+6,h=r[3],x0=xw(it[1]),x1=xw(it[2]);const b=S('rect',{x:x0+1.5,y,width:x1-x0-3,height:h,rx:3,fill:'#f5f5f4',stroke:'#d6d3d1'},svg);const parts=it[0].split('|');if(parts.length==1)TX(svg,(x0+x1)/2,y+h/2+4.5,parts[0],{class:'lbl','text-anchor':'middle','font-size':12.5});else{TX(svg,(x0+x1)/2,y+14,parts[0],{class:'lbl','text-anchor':'middle','font-weight':700});TX(svg,(x0+x1)/2,y+28,parts[1],{class:'lbl','text-anchor':'middle','font-size':10.5});}bars.push({b,l:it[1],r:it[2]});});});
+ const y0=110,h=34;S('rect',{x:0,y:y0,width:xw(780),height:h,fill:'url(#gvis)'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'#f5f5f4'},svg);S('rect',{x:xw(780),y:y0,width:W-xw(780),height:h,fill:'url(#hatch)',opacity:.6},svg);S('line',{x1:xw(780),y1:y0-5,x2:xw(780),y2:y0+h+5,stroke:'#1c1917','stroke-width':1.5},svg);
+ TX(svg,xw(780)/2,y0+h/2+9,'sichtbar','',{class:'lbl','text-anchor':'middle','font-size':11,fill:'#fff','font-weight':700});
+ const ticks=[[380,'380 nm','start'],[780,'780 nm','start'],[1400,'1,4 µm','start'],[3000,'3 µm','middle'],[50000,'50 µm','middle'],[1e6,'1 mm','end']];
+ ticks.forEach(t=>{const x=xw(t[0]);S('line',{x1:x,y1:y0+h,x2:x,y2:y0+h+6,stroke:'#78716c'},svg);TX(svg,x,y0+h+20,t[1],{class:'lbl','text-anchor':t[2],'font-size':12});});
+ const yb=y0+h+44;S('line',{x1:xw(30000),y1:yb,x2:W,y2:yb,stroke:'#78716c'},svg);S('line',{x1:xw(30000),y1:yb-5,x2:xw(30000),y2:yb+5,stroke:'#78716c'},svg);S('line',{x1:W-1,y1:yb-5,x2:W-1,y2:yb+5,stroke:'#78716c'},svg);TX(svg,W,yb+18,'Terahertz-Bereich: 30 µm bis 1 mm (0,3 bis 10 THz)','',{class:'lbl','text-anchor':'end','font-size':12});
+ TX(svg,0,yb+18,'logarithmische Wellenlängenskala','',{class:'lbl mut','font-size':12});
+ const cur=S('line',{x1:0,y1:y0-6,x2:0,y2:y0+h+8,stroke:'#c2410c','stroke-width':2.5,style:'pointer-events:none'},svg);const dot=S('circle',{cx:0,cy:y0+h/2,r:5,fill:'#c2410c',style:'pointer-events:none'},svg);
+ const names=l=>l<780?'Sichtbares Licht':l<3000?'Nahes Infrarot (NIR)':l<50000?'Mittleres Infrarot (MIR)':'Fernes Infrarot (FIR)';
+ const col=l=>l<450?'blauviolett':l<485?'blau':l<500?'cyan':l<565?'grün':l<590?'gelb':l<625?'orange':l<=780?'rot':'';
+ function fmtL(l){return l<1000?de(l,0)+' nm':l<1e5?de(l/1000,l<10000?2:1)+' µm':de(l/1e6,2)+' mm';}
+ function upd(l){l=clamp(l,380,1e6);const x=xw(l);cur.setAttribute('x1',x);cur.setAttribute('x2',x);dot.setAttribute('cx',x);
+  bars.forEach(o=>{const on=l>=o.l&&l<o.r;o.b.setAttribute('fill',on?'#ffe4d1':'#f5f5f4');o.b.setAttribute('stroke',on?'#c2410c':'#d6d3d1');});
+  const f=299792458/(l*1e-9);
+  $('#roL').textContent=fmtL(l);$('#roF').textContent=(f>=1e14?de(f/1e12,0):de(f/1e12,f>=1e13?1:2))+' THz';
+  const n=names(l);$('#roR').textContent=n;$('#roD').textContent=l<780?'(nicht IR)':l<1400?'IR-A':l<3000?'IR-B':'IR-C';
+  let note=l<780?('Farbe: '+col(l)):l<1400?'Nahes Infrarot, auch in Fernbedienungen und Glasfasern üblich.':l<3000?'Ab 1,4 µm nimmt die Absorption durch Wasser deutlich zu.':l<30000?'Mittleres Infrarot: der Bereich, in dem Körper bei Raumtemperatur am stärksten strahlen.':'Langwelliger Bereich, heute auch als Terahertz bezeichnet.';
+  $('#roN').textContent=note;}
+ svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();upd(380*Math.exp((e.clientX-r.left)/r.width*Math.log(1e6/380)));});
+ svg.addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();upd(380*Math.exp((e.clientX-r.left)/r.width*Math.log(1e6/380)));});
+ upd(1550);
+})();
+
+/* ===== 2 Herschel ===== */
+(function(){const svg=$('#herschel');
+ VIS.forEach((c,i)=>S('line',{x1:454,y1:100,x2:560+i*63.3,y2:176,stroke:c[1],'stroke-width':2.2,class:'lit-only'},$('#hFan')));
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;S('line',{x1:62+34*Math.cos(a),y1:96+34*Math.sin(a),x2:62+46*Math.cos(a),y2:96+46*Math.sin(a),stroke:'#fbbf24','stroke-width':3,'stroke-linecap':'round'},$('#hSun'));}
+ const uOf=x=>x<=940?(x-560)/380:1+(x-940)/80*.45,f=u=>u<1?.22+.62*u*u:Math.max(0,1-((u-1.12)/.30)**2);
+ const Ttar=x=>{const u=uOf(x);return(u<0||u>1.441)?20:20+2.6*f(u);};
+ const XT=[600,905,985];
+ const ths=XT.map(x=>{const g=S('g',{class:'thermo',transform:'translate('+x+')'},svg);S('rect',{x:-4.5,y:118,width:9,height:100,rx:4.5,fill:'#fff',stroke:'#78716c'},g);const m=S('rect',{x:-2.2,y:218,width:4.4,height:0,fill:'#dc2626'},g);S('circle',{cy:222,r:9,fill:'#1c1917'},g);for(let k=1;k<5;k++)S('line',{x1:-8,y1:218-k*17.2,x2:-4.5,y2:218-k*17.2,stroke:'#78716c'},g);const lab=TX(g,0,108,'20,0 °C',{'text-anchor':'middle',class:'tval'});S('rect',{x:-16,y:92,width:32,height:156,fill:'transparent',class:'grab'},g);return{g,m,lab,x,T:20};});
+ const pl=$('#hPlot'),PX=40,PY=222,PW=290,PH=160,px=x=>PX+10+(x-560)/460*(PW-20),py=T=>PY+PH-8-(T-19.8)/3.2*(PH-16);
+ S('rect',{x:PX,y:PY,width:PW,height:PH,fill:'#fafaf9',stroke:'#e7e5e4'},pl);
+ [20,21,22,23].forEach(T=>{S('line',{x1:PX,x2:PX+PW,y1:py(T),y2:py(T),stroke:'#e7e5e4'},pl);TX(pl,PX-5,py(T)+4,T+' °C',{class:'lbl','text-anchor':'end','font-size':11});});
+ S('line',{x1:px(940),x2:px(940),y1:PY,y2:PY+PH,stroke:'#a8a29e','stroke-dasharray':'4 4'},pl);TX(pl,px(940)+4,PY+12,'jenseits von Rot',{class:'lbl mut','font-size':10.5});
+ TX(pl,PX,PY-8,'Temperatur über der Position im Spektrum',{class:'lbl','font-weight':600});
+ TX(pl,px(600),PY+PH+14,'Violett',{class:'lbl mut','text-anchor':'middle','font-size':11});TX(pl,px(905),PY+PH+14,'Rot',{class:'lbl mut','text-anchor':'middle','font-size':11});TX(pl,px(985),PY+PH+14,'IR',{class:'lbl mut','text-anchor':'middle','font-size':11});
+ const dyn=S('g',{},pl),poly=S('polyline',{fill:'none',stroke:'#c2410c','stroke-width':2},dyn);
+ const st={on:false,wait:.6};
+ function replay(){st.on=false;st.wait=.6;ths.forEach(o=>o.T=20);svg.classList.remove('lit');}
+ $('#hReplay').onclick=replay;enters[2]=replay;
+ let drag=null;
+ svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.thermo');if(!g)return;const o=ths.find(t=>t.g===g),r=svg.getBoundingClientRect(),k=1040/r.width;drag={o,off:(e.clientX-r.left)*k-o.x};svg.setPointerCapture(e.pointerId);e.preventDefault();});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=1040/r.width;drag.o.x=clamp((e.clientX-r.left)*k-drag.off,566,1016);drag.o.g.setAttribute('transform','translate('+drag.o.x+')');});
+ svg.addEventListener('pointerup',()=>drag=null);
+ ticks[2]=dt=>{st.wait-=dt;if(!st.on&&st.wait<=0){st.on=true;svg.classList.add('lit');}
+  ths.forEach(o=>{const tt=st.on?Ttar(o.x):20;o.T+=(tt-o.T)*(1-Math.exp(-dt/1.2));const h=clamp((o.T-20)/2.6*86,0,86);o.m.setAttribute('y',218-h);o.m.setAttribute('height',h);o.lab.textContent=de(o.T,1)+' °C';});
+  const pts=ths.slice().sort((a,b)=>a.x-b.x);poly.setAttribute('points',pts.map(o=>px(o.x)+','+py(o.T)).join(' '));
+  $$('circle',dyn).forEach(c=>c.remove());$$('text',dyn).forEach(c=>c.remove());pts.forEach(o=>{S('circle',{cx:px(o.x),cy:py(o.T),r:4,fill:'#c2410c'},dyn);TX(dyn,px(o.x),py(o.T)-9,de(o.T,1),{class:'lbl','text-anchor':'middle','font-size':10.5});});};
+})();
+
+/* ===== 3 Detektoren ===== */
+(function(){const v={th:0,ph:0},tr={th:[],ph:[]};let pulse=0,clock=0;
+ $('#dFire').onclick=()=>{pulse=.5;};
+ const needle=(id,val,col)=>{const a=(val-.5)*100*Math.PI/180;$(id).setAttribute('x2',430+24*Math.sin(a));$(id).setAttribute('y2',58-24*Math.cos(a));};
+ ticks[3]=dt=>{clock+=dt;if(pulse>0)pulse-=dt;const tgt=pulse>0?1:0;
+  v.th+=(tgt-v.th)*(1-Math.exp(-dt*(tgt?2.2:.9)));v.ph+=(tgt-v.ph)*(1-Math.exp(-dt*30));
+  needle('#dNeedleL',v.th);needle('#dNeedleR',v.ph);$('#dHeat').setAttribute('width',v.th*126);
+  $('#dEl').setAttribute('cy',47-v.ph*5);$('#dEl').setAttribute('fill',v.ph>.3?'#1d4ed8':'#93c5fd');$('#dPh').setAttribute('opacity',.25+v.ph*.75);
+  [['th','#dTraceL'],['ph','#dTraceR']].forEach(([k,id])=>{tr[k].push([clock,v[k]]);while(tr[k].length&&clock-tr[k][0][0]>6)tr[k].shift();$(id).setAttribute('points',tr[k].map(s=>(456-(clock-s[0])/6*448).toFixed(1)+','+(78-s[1]*62).toFixed(1)).join(' '));});};
+})();
+
+/* ===== 4 Planck ===== */
+(function(){const svg=$('#planck'),L=58,Rm=16,Tp=20,B=46,PW=700-L-Rm,PH=440-Tp-B,lmin=.1,lmax=100;
+ const X=l=>L+PW*Math.log(l/lmin)/Math.log(lmax/lmin),Y=v=>Tp+PH-v*.9*PH;
+ const M=(lm,T)=>{const l=lm*1e-6,x=C2/(l*T);return x>700?0:C1/l**5/(Math.exp(x)-1)/1e6;};
+ const grid=[];for(let i=0;i<=260;i++)grid.push(lmin*(lmax/lmin)**(i/260));
+ const ref=Math.max(...grid.map(l=>M(l,6000)));
+ const frac=(T,lo,hi)=>{const n=3000,a=1e-8,b=1e5,k=Math.log(b/a)/n;let s=0,tot=0;for(let i=0;i<n;i++){const l=a*Math.exp((i+.5)*k),x=C2/(l*T);if(x>700)continue;const m=C1/l**5/(Math.exp(x)-1)*l*k;tot+=m;if(l>lo&&(!hi||l<hi))s+=m;}return s/tot;};
+ // Achsen
+ S('rect',{x:X(.78),y:Tp,width:X(100)-X(.78),height:PH,fill:'#fff1e8'},svg);
+ S('rect',{x:X(.38),y:Tp,width:X(.78)-X(.38),height:PH,fill:'url(#gvb)',opacity:.35},svg);
+ TX(svg,X(100)-6,Tp+16,'Infrarot','',{class:'lbl','text-anchor':'end',fill:'#9a3412','font-weight':600});
+ [.1,.2,.5,1,2,5,10,20,50,100].forEach(l=>{S('line',{x1:X(l),x2:X(l),y1:Tp,y2:Tp+PH,stroke:'#f0efee'},svg);TX(svg,X(l),Tp+PH+18,de(l,l<1?1:0),{class:'lbl','text-anchor':'middle'});});
+ [0,.5,1].forEach(v=>{S('line',{x1:L,x2:L+PW,y1:Y(v),y2:Y(v),stroke:'#e7e5e4'},svg);});
+ TX(svg,L+PW/2,Tp+PH+38,'Wellenlänge in µm (logarithmisch)','',{class:'lbl','text-anchor':'middle'});
+ const fam=S('g',{fill:'none',stroke:'#d6d3d1','stroke-width':1.5},svg),path=S('path',{fill:'none',stroke:'#c2410c','stroke-width':3,'stroke-linejoin':'round'},svg);
+ const mk=S('line',{stroke:'#1c1917','stroke-dasharray':'4 4'},svg),mkT=TX(svg,0,0,'',{class:'lbl'}),lab=TX(svg,0,0,'',{class:'lbl','font-weight':700,fill:'#c2410c'});
+ const yl=TX(svg,L,Tp-4,'',{class:'lbl mut','font-size':11});
+
+ let Tk=293,norm=true,famOn=false;
+ function fracLabel(x){return x>=.995?'rund 100 %':x<1e-4?'praktisch 0 %':de(x*100,x>.1?1:3)+' %';}
+ function draw(){const mx=Math.max(...grid.map(l=>M(l,Tk)));const sc=norm?mx:ref;
+
+  const pts=grid.map(l=>X(l).toFixed(1)+','+Y(M(l,Tk)/sc).toFixed(1));path.setAttribute('d','M'+pts.join('L'));
+  fam.setAttribute('display',famOn?'':'none');
+  if(famOn){fam.innerHTML='';[100,200,300,500,1000,2000,3000,4000,5000,6000].forEach(t=>{if(Math.abs(t-Tk)<1)return;const m=Math.max(...grid.map(l=>M(l,t)));S('path',{d:'M'+grid.map(l=>X(l).toFixed(1)+','+Y(M(l,t)/(norm?m:ref)).toFixed(1)).join('L')},fam);});}
+  const lm=2897.77/Tk*1e6;mk.setAttribute('x1',X(clamp(lm/1e3,.1,100)));mk.setAttribute('x2',X(clamp(lm/1e3,.1,100)));mk.setAttribute('y1',Tp);mk.setAttribute('y2',Tp+PH);
+  mkT.setAttribute('x',clamp(X(lm/1e3),L+4,L+PW-150));mkT.setAttribute('y',Tp+PH-10);mkT.textContent='Maximum bei '+fmt(lm);
+  const pk=grid.reduce((a,b)=>M(a,Tk)>M(b,Tk)?a:b);lab.setAttribute('x',clamp(X(pk)+8,L,L+PW-120));lab.setAttribute('y',clamp(Y(M(pk,Tk)/sc)-10,Tp+14,Tp+PH));lab.textContent='T = '+de(Tk,0)+' K';
+  yl.textContent=norm?'spektrale Ausstrahlung, normiert':'spektrale Ausstrahlung, bezogen auf 6000 K';
+  function fmt(nm){return nm<1000?de(nm,0)+' nm':nm<1e5?de(nm/1000,nm<1e4?1:0)+' µm':de(nm/1e6,1)+' mm';}
+  $('#pTemp').textContent=de(Tk,0)+' K';$('#pTempC').textContent=de(Tk-273.15,Tk<1000?1:0)+' °C';
+  $('#pMax').textContent=fmt(lm);const ir=frac(Tk,780e-9),vi=frac(Tk,380e-9,780e-9);$('#pIR').textContent=fracLabel(ir);$('#pVis').textContent=fracLabel(vi);
+  const tot=SIG*Tk**4;$('#pTot').textContent=tot>=1e6?de(tot/1e6,tot>=1e7?0:1)+' MW/m²':tot>=1e3?de(tot/1e3,tot>=1e4?0:1)+' kW/m²':de(tot,0)+' W/m²';
+  $('#pNote').textContent=Tk>3000?'Heiße Oberfläche wie die der Sonne: die größte Leistung liegt im Sichtbaren, aber ein erheblicher Anteil im Infraroten.':Tk>250?'Raumtemperatur: Fast die gesamte Wärmestrahlung liegt im Infraroten, das Maximum bei rund 10 µm. Das Auge kann sie nicht sehen, die Haut spürt sie.':'Kaltes Objekt: Das Maximum liegt weit im Infraroten. Solche Objekte sind nur mit Infraroteleskopen zu sehen.';
+  $('#pT').value=Math.round(1000*Math.log(Tk/100)/Math.log(60));}
+ $('#pT').oninput=e=>{Tk=100*Math.pow(60,e.target.value/1000);draw();};
+ $$('.seg[data-t]').forEach(b=>b.onclick=()=>{Tk=+b.dataset.t;draw();});
+ $('#pNorm').onclick=()=>{norm=true;$('#pNorm').classList.add('on');$('#pAbs').classList.remove('on');draw();};
+ $('#pAbs').onclick=()=>{norm=false;$('#pAbs').classList.add('on');$('#pNorm').classList.remove('on');draw();};
+ $('#pFam').onchange=e=>{famOn=e.target.checked;draw();};
+ draw();
+})();
+
+/* ===== 5 Vergleichsbild ===== */
+(function(){const c=$('#cmp');let d=false;const mv=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--p',clamp((e.clientX-r.left)/r.width*100,0,100)+'%');};
+ c.addEventListener('pointerdown',e=>{d=true;c.setPointerCapture(e.pointerId);mv(e);});c.addEventListener('pointermove',e=>d&&mv(e));c.addEventListener('pointerup',()=>d=false);})();
+
+/* ===== 6 Heizen ===== */
+(function(){const rays=$('#hzRays'),rays2=$('#hzRays2');for(let i=0;i<6;i++){S('line',{x1:105+i*26,y1:70,x2:118+i*20,y2:338},rays);S('line',{x1:478+i*22,y1:164,x2:470+i*26,y2:326},rays2);}
+ const rl=$$('line',rays).concat($$('line',rays2));let part={x:392,dry:0},off=0,lastMsg='';const msg=$('#hzState');
+ $('#hzP').oninput=e=>{$('#hzRead').textContent='Leistung: '+e.target.value+' %';};$('#hzRead').textContent='Leistung: 70 %';
+ ticks[6]=dt=>{const p=$('#hzP').value/100,gl=lerpColor('#d6d3d1','#f97316',p);$('#hzPanel').setAttribute('fill',gl);$('#hzOven').setAttribute('fill',gl);
+  off-=dt*30;rl.forEach(l=>l.setAttribute('stroke-dashoffset',off));rays.setAttribute('opacity',.15+.85*p);rays2.setAttribute('opacity',.15+.85*p);
+  part.x+=dt*34;if(part.x>640){msg.textContent=part.dry>=.98?'Teil gehärtet':'Teil kommt nass heraus';msg.setAttribute('fill',part.dry>=.98?'#15803d':'#b91c1c');part={x:392,dry:0};}
+  if(part.x>455&&part.x<612)part.dry=Math.min(1,part.dry+dt*p*.45);
+  $('#hzPart').setAttribute('x',part.x);$('#hzPart').setAttribute('fill',lerpColor('#cbd5e1','#7c2d12',Math.min(1,part.dry)));
+  if(part.x<=455||part.x>=612||part.dry<.98)msg.textContent='Lack: '+de(Math.min(1,part.dry)*100,0)+' % gehärtet';};
+})();
+
+/* ===== 7 Infrarotthermometer ===== */
+(function(){const svg=$('#irGun');
+ const objs=[['Wand',20,'rect',{x:0,y:0,width:1040,height:380,fill:'#f5f5f4'}],['Tisch',21,'rect',{x:0,y:300,width:1040,height:80,fill:'#e7e5e4'}],
+  ['Kaffeetasse',82,'rect',{x:110,y:236,width:64,height:64,rx:6,fill:'#fff',stroke:'#78716c','stroke-width':2}],['Kaffeetasse',82,'rect',{x:172,y:252,width:22,height:32,rx:8,fill:'none',stroke:'#78716c','stroke-width':5}],
+  ['Heizkörper',58,'rect',{x:330,y:206,width:110,height:94,rx:5,fill:'#fafaf9',stroke:'#a8a29e','stroke-width':2}],
+  ['Eiswürfel',-6,'rect',{x:520,y:262,width:76,height:38,rx:4,fill:'#e0f2fe',stroke:'#7dd3fc','stroke-width':2}],
+  ['Fenster',11,'rect',{x:680,y:90,width:150,height:170,fill:'#bae6fd',stroke:'#78716c','stroke-width':6}],
+  ['Stirn',36.6,'circle',{cx:930,cy:196,r:27,fill:'#fcd9bd',stroke:'#b45309','stroke-width':2}],['Stirn',36.6,'path',{d:'M890,380 Q890,250 930,240 Q970,250 970,380 Z',fill:'#3b5bdb'}]];
+ objs.forEach(o=>{const e=S(o[2],o[3],svg);e.dataset.n=o[0];e.dataset.t=o[1];});
+ for(let i=0;i<9;i++)S('line',{x1:342+i*12,y1:214,x2:342+i*12,y2:292,stroke:'#d6d3d1','stroke-width':3},svg).setAttribute('pointer-events','none');
+ S('line',{x1:755,y1:90,x2:755,y2:260,stroke:'#78716c','stroke-width':4,style:'pointer-events:none'},svg);S('line',{x1:680,y1:175,x2:830,y2:175,stroke:'#78716c','stroke-width':4,style:'pointer-events:none'},svg);
+ [['Kaffeetasse',142,330],['Heizkörper',385,330],['Eiswürfel',558,330],['Fenster',755,278],['Stirn',930,160]].forEach(l=>TX(svg,l[1],l[2],l[0],{class:'lbl','text-anchor':'middle',style:'pointer-events:none'}));
+ const gun=S('g',{},svg);S('path',{d:'M500,350 h40 l-6,-14 h-28 z',fill:'#44403c'},gun);S('rect',{x:492,y:350,width:56,height:8,rx:3,fill:'#1c1917'},gun);TX(svg,520,376,'Infrarot­thermometer',{class:'lbl mut','text-anchor':'middle','font-size':11});
+ const beam=S('line',{x1:520,y1:350,x2:520,y2:350,stroke:'#c2410c','stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.8},svg),dot=S('circle',{r:5,fill:'#c2410c'},svg);
+
+ function pick(e){const r=svg.getBoundingClientRect(),k=1040/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k*(1040/1040);beam.setAttribute('x2',x);beam.setAttribute('y2',y);dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  const el=document.elementFromPoint(e.clientX,e.clientY);const g=el&&el.closest?el.closest('[data-n]'):null;if(g){$('#tgName').textContent=g.dataset.n;$('#tgVal').textContent=de(+g.dataset.t,1)+' °C';}}
+ svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);
+})();
+
+/* ===== 8 Thermografie ===== */
+(function(){const svg=$('#thermo');
+ // [Form, Attribute, Temperatur in °C, Farbe im sichtbaren Licht, Name]
+ const shapes=[['rect',{x:0,y:0,width:640,height:440},-5,'#e0f2fe','Umgebung (Himmel)'],['rect',{x:0,y:380,width:640,height:60},4,'#86efac','Boden'],
+  ['rect',{x:150,y:170,width:300,height:210},18,'#e7dbc3','Wand'],['polygon',{points:'130,170 470,170 300,60'},14,'#57534e','Dach'],
+  ['rect',{x:380,y:80,width:30,height:62},24,'#9a3412','Schornstein'],['rect',{x:370,y:270,width:60,height:110},16,'#92400e','Tür'],
+  ['rect',{x:186,y:200,width:78,height:78},3,'#ffffff','Fensterrahmen, undicht'],['rect',{x:196,y:210,width:58,height:58},8,'#bae6fd','Glasscheibe'],
+  ['rect',{x:286,y:200,width:78,height:78},17,'#ffffff','Fensterrahmen'],['rect',{x:296,y:310,width:58,height:58},8,'#bae6fd','Glasscheibe'],
+  ['line',{x1:225,y1:210,x2:225,y2:268,'stroke-width':4},8,'#e7e5e4','Glasscheibe'],['line',{x1:196,y1:239,x2:254,y2:239,'stroke-width':4},8,'#e7e5e4','Glasscheibe'],
+  ['line',{x1:325,y1:310,x2:325,y2:368,'stroke-width':4},8,'#e7e5e4','Glasscheibe'],['line',{x1:296,y1:339,x2:354,y2:339,'stroke-width':4},8,'#e7e5e4','Glasscheibe']];
+ const vis=S('g',{},svg),thm=S('g',{},svg);
+ const stops=[[0,30,27,75],[.2,109,40,217],[.4,225,29,72],[.6,249,115,22],[.8,253,224,71],[1,255,255,255]];
+ function pal(T){const t=clamp((T+10)/40,0,1);let i=0;while(i<stops.length-2&&t>stops[i+1][0])i++;const a=stops[i],b=stops[i+1],u=(t-a[0])/(b[0]-a[0]);return 'rgb('+[1,2,3].map(k=>Math.round(lerp(a[k],b[k],u))).join(',')+')';}
+ shapes.forEach(s=>{[vis,thm].forEach((g,k)=>{const e=S(s[0],Object.assign({},s[1]),g);e.setAttribute(s[0]=='line'?'stroke':'fill',k?pal(s[2]):s[3]);e.dataset.n=s[4];e.dataset.t=s[2];});});
+ TX(svg,320,432,'Sichtbares Licht und Wärmebild desselben Hauses (Schema)','',{class:'lbl mut','text-anchor':'middle','font-size':12});
+ S('rect',{x:596,y:30,width:20,height:380,fill:'url(#pal)',stroke:'#a8a29e'},svg);
+ [30,20,10,0,-10].forEach(T=>{const y=410-(T+10)/40*380;S('line',{x1:616,x2:622,y1:y,y2:y,stroke:'#44403c'},svg);TX(svg,626,y+4,(T>0?'+':'')+T+' °C',{class:'lbl','font-size':12});});
+ TX(svg,606,20,'°C',{class:'lbl','text-anchor':'middle','font-size':12});
+ function blend(e){const v=+e.target.value;thm.setAttribute('opacity',v/100);vis.setAttribute('opacity',1-v/100);}
+ $('#thBlend').oninput=blend;thm.setAttribute('opacity',1);vis.setAttribute('opacity',0);
+ svg.addEventListener('pointermove',e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const g=el&&el.closest?el.closest('[data-n]'):null;if(g){const t=+g.dataset.t;$('#thName').textContent=g.dataset.n+': '+de(t,t%1?1:0)+' °C';}});
+})();
+
+/* ===== 9 Molekül und Spektrum ===== */
+(function(){const modes=[{n:'Symmetrische Streckschwingung',wn:3657,w:30},{n:'Asymmetrische Streckschwingung',wn:3756,w:30},{n:'Biegeschwingung',wn:1595,w:120}];
+ let mode=0,t=0;const svg=$('#spec'),X=v=>40+(4000-v)/3000*500,Y=tr=>250-tr/100*190;
+ S('rect',{x:40,y:60,width:500,height:190,fill:'#fafaf9',stroke:'#e7e5e4'},svg);
+ [0,50,100].forEach(p=>{S('line',{x1:40,x2:540,y1:Y(p),y2:Y(p),stroke:'#f0efee'},svg);TX(svg,34,Y(p)+4,p+' %',{class:'lbl','text-anchor':'end','font-size':11});});
+ [4000,3000,2000,1000].forEach(v=>TX(svg,X(v),274,de(v,0),{class:'lbl','text-anchor':'middle'}));
+ TX(svg,290,296,'Wellenzahl in cm⁻¹','',{class:'lbl','text-anchor':'middle'});
+ TX(svg,40,48,'Durchlässigkeit','',{class:'lbl','font-size':12});
+ const path=S('path',{fill:'none',stroke:'#1c1917','stroke-width':2.4,'stroke-linejoin':'round'},svg),marks=S('g',{},svg);
+ function depth(i,c){return c*(i==2?70:88);}
+ function draw(){const c=$('#conc').value/100;let d='';for(let v=4000;v>=1000;v-=4){let tr=96;modes.forEach((m,i)=>{tr-=depth(i,c)*Math.exp(-Math.pow((v-m.wn)/m.w,2));});d+=(v==4000?'M':'L')+X(v).toFixed(1)+','+Y(clamp(tr,0,100)).toFixed(1);}path.setAttribute('d',d);
+  marks.innerHTML='';modes.forEach((m,i)=>{const on=i==mode,y=Y(96-depth(i,c));S('circle',{cx:X(m.wn),cy:y,r:on?5.5:3.5,fill:on?'#c2410c':'#a8a29e'},marks);if(on)TX(marks,clamp(X(m.wn),70,500),clamp(y+24,80,244),de(m.wn,0)+' cm⁻¹',{class:'lbl','text-anchor':'middle',fill:'#c2410c','font-weight':700});});
+  $('#concV').textContent=$('#conc').value+' %';}
+ const h1=$('#h1'),h2=$('#h2'),b1=$('#b1'),b2=$('#b2'),ox=210,oy=190,r0=78,half=52.25*Math.PI/180;
+ $('#mL1').textContent='Sauerstoff (rot) und Wasserstoff (weiß)';
+ function pose(){let r1=r0,r2=r0,a=half;const s=Math.sin(t);
+  if(mode==0){r1=r2=r0*(1+.2*s);}else if(mode==1){r1=r0*(1+.2*s);r2=r0*(1-.2*s);}else{a=half*(1+.3*s);}
+  [[h1,b1,r1,1],[h2,b2,r2,-1]].forEach(q=>{const x=ox+q[2]*Math.sin(a)*q[3],y=oy-q[2]*Math.cos(a);q[0].setAttribute('cx',x);q[0].setAttribute('cy',y);q[1].setAttribute('x1',ox);q[1].setAttribute('y1',oy);q[1].setAttribute('x2',x);q[1].setAttribute('y2',y);});}
+ $$('.seg[data-m]').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;$$('.seg[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('#mNote').textContent=modes[mode].n+', '+de(modes[mode].wn,0)+' cm⁻¹';draw();});
+ $('#conc').oninput=draw;
+ ticks[9]=dt=>{t+=dt*(mode==2?4:9);pose();};
+ pose();draw();
+})();
+
+/* ===== 10 Astronomie ===== */
+(function(){const svg=$('#sky'),rng=mulberry32(11),stars=[];
+ S('rect',{x:0,y:0,width:620,height:320,fill:'#0f172a'},svg);
+ for(let i=0;i<460;i++)stars.push({x:rng()*620,y:rng()*320,b:Math.pow(rng(),2.4)+.05,cool:rng()<.5});
+ const blobs=[[150,110,120,70],[330,200,150,80],[470,90,100,60]];
+ const dust=(x,y)=>clamp(blobs.reduce((s,b)=>s+Math.exp(-(((x-b[0])/b[2])**2+((y-b[1])/b[3])**2)*2.2),0),0,1);
+ const dv=S('g',{fill:'#3f3f46'},svg),di=S('g',{fill:'#7c2d12'},svg);
+ blobs.forEach(b=>{const e=S('ellipse',{cx:b[0],cy:b[1],rx:b[2],ry:b[3]},dv);S('ellipse',{cx:b[0],cy:b[1],rx:b[2],ry:b[3]},di);});
+ const gv=S('g',{},svg),gi=S('g',{},svg);
+ stars.forEach(s=>{s.cv=S('circle',{cx:s.x,cy:s.y,r:.7+s.b*1.7,fill:s.b>.6?'#fff':'#dbeafe'},gv);s.ci=S('circle',{cx:s.x,cy:s.y,r:.7+s.b*1.7,fill:s.b>.6?'#ffedd5':'#fdba74'},gi);});
+ dv.id='sfDustV';di.id='sfDustI';gv.id='sfVis';gi.id='sfIr';
+ let ir=false;
+ function upd(){const D=.2+$('#dust').value/100*1.1;let nv=0,ni=0;
+  stars.forEach(s=>{const d=Math.min(1,dust(s.x,s.y)*D),ov=s.b*(1-.93*d)*(s.cool?.22:1),oi=s.b*(1-.4*d)*(s.cool?1.1:.85);s.cv.setAttribute('opacity',clamp(ov,0,1));s.ci.setAttribute('opacity',clamp(oi,0,1));if(ov>.2)nv++;if(oi>.2)ni++;});
+  $('#aNV').textContent=nv+' von 460';$('#aNI').textContent=ni+' von 460';
+  dv.setAttribute('opacity',ir?0:clamp(.85*D,0,.95));di.setAttribute('opacity',ir?clamp(.3*D,0,.6):0);}
+ function seg(){$('#aVis').classList.toggle('on',!ir);$('#aIR').classList.toggle('on',ir);gv.setAttribute('opacity',ir?0:1);gi.setAttribute('opacity',ir?1:0);upd();}
+ $('#aVis').onclick=()=>{ir=false;seg();};$('#aIR').onclick=()=>{ir=true;seg();};$('#dust').oninput=upd;seg();
+ TX(svg,10,312,'Sternfeld mit Staubwolken (künstlich erzeugt, Schema)','',{class:'lbl','font-size':11,fill:'#a8a29e'});
+ // Atmosphärische Fenster
+ const w=$('#win'),wx=l=>1040*Math.log(l/.3)/Math.log(3000/.3);
+ TX(w,0,16,'Atmosphärische Fenster: nur in diesen Wellenlängenbereichen erreicht Infrarotstrahlung vom Weltraum den Erdboden (schematisch)','',{class:'lbl','font-weight':600});
+ S('rect',{x:0,y:34,width:1040,height:30,fill:'#e7e5e4'},w);
+ [[.38,.78,''],[1.1,1.4,'J'],[1.5,1.8,'H'],[2.0,2.4,'K'],[3.0,4.1,'L'],[7.5,14.5,'N'],[17,25,'Q'],[1000,3000,'Radio']].forEach(o=>{const x0=wx(o[0]),x1=wx(o[1]);S('rect',{x:x0,y:34,width:x1-x0,height:30,fill:o[0]<1?'#fde68a':'#fff',stroke:'#a8a29e'},w);if(o[2])TX(w,(x0+x1)/2,54,o[2],{class:'lbl','text-anchor':'middle','font-weight':700});});
+ [[.5,'0,5 µm'],[1,'1 µm'],[2,'2'],[5,'5'],[10,'10'],[50,'50'],[100,'100 µm'],[1000,'1 mm']].forEach(k=>{const x=wx(k[0]);S('line',{x1:x,x2:x,y1:64,y2:70,stroke:'#78716c'},w);TX(w,x,84,k[1],{class:'lbl','text-anchor':'middle','font-size':11});});
+ TX(w,0,100,'grau: von der Erdatmosphäre absorbiert','',{class:'lbl mut','font-size':11});
+})();
+
+/* ===== 11 Fernbedienung und Lichtschranke ===== */
+(function(){const tv={on:false,ch:1,vol:3};let pulses=[];const rsvg=$('#rcPulse').ownerSVGElement,vol=$('#rcVol');
+ $('#rcPulse').remove();
+ function render(){$('#rcScreen').setAttribute('fill',tv.on?'#fef3c7':'#44403c');$('#rcCh').textContent=tv.on?String(tv.ch):'';$('#rcCh').setAttribute('fill',tv.on?'#1c1917':'#78716c');vol.innerHTML='';if(tv.on)for(let i=0;i<10;i++)S('rect',{x:201+i*9.2,y:85,width:7,height:4,fill:i<tv.vol?'#1c1917':'#d6d3d1'},vol);}
+ $$('[data-rc]').forEach(b=>b.onclick=()=>{pulses.push({t:0,a:b.dataset.rc,el:S('circle',{r:5,fill:'#c2410c'},rsvg)});});
+ ticks[11]=dt=>{pulses.forEach(p=>{p.t+=dt/.6;const u=clamp(p.t,0,1);p.el.setAttribute('cx',lerp(76,192,u));p.el.setAttribute('cy',lerp(176,80,u));p.el.setAttribute('opacity',p.t<1?1:clamp(1-(p.t-1)/.5,0,1));
+   if(p.t>=1&&!p.done){p.done=true;if(p.a=='pwr')tv.on=!tv.on;else if(p.a=='up'&&tv.on)tv.ch=tv.ch%5+1;else if(p.a=='vol'&&tv.on)tv.vol=Math.min(10,tv.vol+1);render();}});
+  pulses=pulses.filter(p=>{if(p.t>1.5){p.el.remove();return false;}return true;});$('#rcCone').setAttribute('opacity',pulses.length?.18:0);};
+ render();
+ let blocked=false,count=0;
+ $('#lbBtn').onclick=()=>{blocked=!blocked;if(blocked)count++;$('#lbBtn').textContent=blocked?'Objekt wegnehmen':'Strahl unterbrechen';$('#lbBox').setAttribute('y',blocked?98:22);$('#lbBeam').setAttribute('x2',blocked?146:246);$('#lbLed').setAttribute('fill',blocked?'#dc2626':'#15803d');$('#lbOut').textContent=blocked?'0':'1';$('#lbCount').textContent=count+'-mal';};
+})();
+
+/* ===== Start ===== */
+show((parseInt(location.hash.slice(1))||1)-1,true);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
